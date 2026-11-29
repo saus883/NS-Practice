@@ -58,10 +58,12 @@ function practiceMaker(practiceName) {
       const answers = answer.map((item) => item.toString());
       if (answers.includes(input)) {
         userInput.value = '';
+        problemContainer.innerHTML = '';
         answer = window[practiceName](problemContainer);  
       }
     } else if (input === String(answer)) {
       userInput.value = '';
+      problemContainer.innerHTML = '';
       answer = window[practiceName](problemContainer);
     }
   }
@@ -240,4 +242,95 @@ function multiplication3x2(problemContainer) {
 //multiplication and division estimation
 function estimateMultiplicationAndDivision(problemContainer) {
   return [q20, q20, q50][Math.floor(Math.random() * 3)](problemContainer);
+}
+//multipliction estimation with 3 numbers
+function estimateMultiplication3numbers(problemContainer) {
+  let a = Math.floor(Math.random() * 1100) + 100;
+  let b = Math.floor(Math.random() * 1100) + 100;
+  let c = Math.floor(Math.random() * 100) + 10;
+
+  problemContainer.innerHTML = `\\(${a}\\times${b}\\times${c} = \\)____`;
+  MathJax.typeset();
+  return getEstimateRange(a * b * c);
+}
+//adding two consecutive squares
+function addingTwoConsecutiveSquares(problemContainer) {
+  let a = Math.floor(Math.random() * 41) + 20;
+  let b = a + 1;
+
+  problemContainer.innerHTML = `\\(${b}^2 + ${a}^2 = \\)____`;
+  MathJax.typeset();
+  return a*a + b*b;
+}
+//various interest questions
+function interest(problemContainer) {
+  let a = Math.floor(Math.random() * 91) + 20;
+  let b = Math.floor(Math.random() * 15) + 1;
+
+  if (Math.random() < 0.3) {
+    b += math.divide((Math.floor(Math.random() * 10) + 1), 10);
+    
+    problemContainer.innerHTML = `The interest on $${a} at ${b}% is ____ (round to 2 decimal places)`;
+  } else {
+    problemContainer.innerHTML = `The interest on $${a} at ${b}% is ____ (round to 2 decimal places)`;
+  }
+  MathJax.typeset();
+  return moneyFormat(math.divide(a * b, 100));
+}
+//convert fluids from one unit to another
+function unitConversions(problemContainer) {
+  const fluidConversions = {
+    gallons: 1,
+    quarts: 4,
+    pints: 8,
+    cups: 16,
+  };
+
+  let array = Object.entries(fluidConversions);
+  let a = array[Math.floor(Math.random() * array.length)];
+  array.splice(array.indexOf(a), 1);
+  let b = array[Math.floor(Math.random() * array.length)];
+
+  let c;
+  if (a[0] === 'gallons') {
+    c = math.divide(Math.floor(Math.random() * 20) + 1, 5);
+  } else if (a[0] === 'quarts') {
+    c = math.divide(Math.floor(Math.random() * 10) + 6, 2);
+  } else if (a[0] === 'pints') {
+    c = Math.floor(Math.random() * 14) + 13;
+  } else {
+    c = Math.floor(Math.random() * 30) + 20;
+  }
+
+  let answer = c * math.divide(b[1], a[1]);
+
+  problemContainer.innerHTML = `\\(\\text{What is ${c} ${a[0]} in ${b[0]}? }\\)`;
+  MathJax.typeset();
+  return decimalFormat(answer);
+}
+//find the sum of the first n prime numbers
+function sumOfPrimeNumbers(problemContainer) {
+  let numbers = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+
+  let answerIndex = Math.floor(Math.random() * (numbers.length - 4)) + 5;
+  let answer = 0;
+  for (let i = 0; i < answerIndex; i++) {
+    answer += numbers[i];
+  }
+  if (answerIndex <= 4) {
+    problemContainer.innerHTML = `${numbers[0]} + ${numbers[1]} + ${numbers[2]} + ${numbers[3]} = ____`;
+  } else {
+    problemContainer.innerHTML = `${numbers[0]} + ${numbers[1]} + ${numbers[2]} + ... + ${numbers[answerIndex - 1]} = ____`;
+  }
+  MathJax.typeset();
+  return answer;
+}
+//find the nth prime number
+function primeNumbers(problemContainer) {
+  let numbers = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+  
+  let answerIndex = Math.floor(Math.random() * (numbers.length));
+  problemContainer.innerHTML = `What is the ${answerIndex + 1}th prime number? ____`;
+  MathJax.typeset();
+  return numbers[answerIndex];
 }

@@ -119,3 +119,21 @@ function decimalFormat(answer) { //removes 0 before a decimal if answer is betwe
 
   return answer;
 }
+
+function moneyFormat(answer) { //formats according to UIL Number Sense rules for money problems
+  let array = answer.toString().split('.');
+  let newAnswer = [array[0], array[1]];
+  
+  if (array[0] === '0') {
+    newAnswer[0] = '';
+  }
+
+  if (array[1].toString().length !== 2) {
+    if (array[1].toString().length < 2) {
+      newAnswer[1] = array[1].toString().padEnd(2, '0');
+    } else {
+      newAnswer[1] = Math.round(math.divide(parseInt(array[1].toString()), parseInt('1' + '0'.repeat(array[1].toString().length - 2))));
+    }
+  }
+  return newAnswer.join('.');
+}
