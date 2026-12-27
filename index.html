@@ -36,8 +36,13 @@
     <div class="content-container">
       <!-- #region Broad Container Pages -->
       <div id="welcome-page" class="page active">
-        <p class="rp-title">Welcome</p>
+        <p class="rp-title">NS Practice</p>
         <p class="website-information">
+          12/25 New Additions:<br>
+          - added the following question types: varied estimation with 3 numbers, 3-digit number cubed, angles of a polygon<br>
+          - added ounces to unit conversions<br>
+          - added a previous question timer<br>
+          <br>
           11/29 New Additions:<br>
           - added the following question types: interest, unit conversions, sum of prime numbers, and prime numbers<br>
           <br>
@@ -97,6 +102,9 @@
           <button class="rp-button" onclick="togglePracticePage('estimateMultiplication3numbers', 'Multiplication Estimation w/ 3 Numbers')">
             Multiplication Estimation w/ 3 Numbers
           </button>
+          <button class="rp-button" onclick="togglePracticePage('variedEstimationWith3Numbers', 'Varied Estimation with 3 Numbers')">
+            Varied Estimation with 3 Numbers
+          </button>
           <button class="rp-button" onclick="togglePracticePage('addingTwoConsecutiveSquares', 'Adding Two Consecutive Squares')">
             Adding Two Consecutive Squares
           </button>
@@ -111,6 +119,12 @@
           </button>
           <button class="rp-button" onclick="togglePracticePage('primeNumbers', 'Prime Numbers')">
             Prime Numbers
+          </button>
+          <button class="rp-button" onclick="togglePracticePage('anglesOfAPolygon', 'Angles of a Polygon')">
+            Angles of a Polygon
+          </button>
+          <button class="rp-button" onclick="togglePracticePage('threeDigitNumberCubed', '3 Digit Number Cubed')">
+            3 Digit Number Cubed
           </button>
         </div>
       </div>
@@ -138,6 +152,9 @@
           practiceMaker(practiceName);
           ">Start
         </button>
+        <div id="practice-timer" class="timer">
+          Previous Question: --
+        </div>
         <p id="question-explanation" class="explanation"></p>
       </div>
       <!-- #endregion -->

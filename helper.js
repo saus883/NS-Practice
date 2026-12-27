@@ -22,7 +22,7 @@ function fracAnswer(answer) { //returns an array containing decimal, fraction, a
   let decimalLength = answer.toString().split('.')[1]?.length || 0;
   let answers = [];
   if (decimalLength <= 6) {
-    answers.push(answer);
+    answers.push(decimalFormat(answer));
   }
 
   answers.push(math.format(math.fraction(answer), { fraction: 'ratio' }));
@@ -128,12 +128,14 @@ function moneyFormat(answer) { //formats according to UIL Number Sense rules for
     newAnswer[0] = '';
   }
 
-  if (array[1].toString().length !== 2) {
+  if (array[1] && array[1].toString().length !== 2) {
     if (array[1].toString().length < 2) {
       newAnswer[1] = array[1].toString().padEnd(2, '0');
     } else {
       newAnswer[1] = Math.round(math.divide(parseInt(array[1].toString()), parseInt('1' + '0'.repeat(array[1].toString().length - 2))));
     }
+  } else if (!array[1]) {
+    newAnswer[1] = '00';
   }
   return newAnswer.join('.');
 }

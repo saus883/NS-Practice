@@ -315,7 +315,7 @@ function q14(problemContainer) {
   let a = Math.floor(Math.random() * 251) + 300;
   let b = Math.floor(Math.random() * 13) + 10;
 
-  problemContainer.innerHTML = `<p>(14) ${a} &times ${b} = _____</p>`;
+  problemContainer.innerHTML = `<p>(14) ${b} &times ${a} = _____</p>`;
   return a * b;
 }
 
