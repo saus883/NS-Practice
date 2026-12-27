@@ -29,17 +29,43 @@ function togglePracticePage(functionName, title, explanationName) {
   Practice Maker
 */
 
+let timerStartTime = null;
+function getCurrentTime() {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+function startTimer() {
+  timerStartTime = getCurrentTime();
+}
+
+function stopTimer() {
+  if (timerStartTime === null) {
+    return '0.00';
+  }
+  const elapsedSeconds = (getCurrentTime() - timerStartTime) / 1000;
+  timerStartTime = null;
+  return elapsedSeconds.toFixed(2);
+}
+
 let practiceInterval = null;
+let practiceAnswerListener = null;
+
 function practiceMaker(practiceName) {
   const problemContainer = document.getElementById('practice-problem-container');
   const startBtn = document.getElementById('practice-start-button');
   const userInput = document.getElementById('practice-input');
+  const timer = document.getElementById('practice-timer');
 
   if (startBtn.textContent !== 'Stop') {
     if (practiceInterval) {
       clearInterval(practiceInterval);
       practiceInterval = null;
     }
+    if (practiceAnswerListener) {
+      userInput.removeEventListener('input', practiceAnswerListener);
+      practiceAnswerListener = null;
+    }
+    stopTimer();
     problemContainer.innerHTML = '';
     userInput.value = '';
     return;
@@ -49,25 +75,35 @@ function practiceMaker(practiceName) {
     clearInterval(practiceInterval);
     practiceInterval = null;
   }
+  if (practiceAnswerListener) {
+    userInput.removeEventListener('input', practiceAnswerListener);
+  }
 
   let answer = window[practiceName](problemContainer);
+  startTimer();
 
   const checkAnswer = () => {
     const input = userInput.value.trim();
     if (Array.isArray(answer)) {
       const answers = answer.map((item) => item.toString());
       if (answers.includes(input)) {
+        timer.innerHTML = `Previous Question: ${stopTimer()}s`;
         userInput.value = '';
         problemContainer.innerHTML = '';
         answer = window[practiceName](problemContainer);  
+        startTimer();
       }
     } else if (input === String(answer)) {
+      timer.innerHTML = `Previous Question: ${stopTimer()}s`;
       userInput.value = '';
       problemContainer.innerHTML = '';
       answer = window[practiceName](problemContainer);
+      startTimer();
     }
   }
 
+  practiceAnswerListener = checkAnswer;
+  userInput.addEventListener('input', practiceAnswerListener);
   practiceInterval = setInterval(checkAnswer, 200);
 }
 
@@ -249,7 +285,7 @@ function estimateMultiplication3numbers(problemContainer) {
   let b = Math.floor(Math.random() * 1100) + 100;
   let c = Math.floor(Math.random() * 100) + 10;
 
-  problemContainer.innerHTML = `\\(${a}\\times${b}\\times${c} = \\)____`;
+  problemContainer.innerHTML = `<p>\\(${a}\\times${b}\\times${c} = \\)____</p>`;
   MathJax.typeset();
   return getEstimateRange(a * b * c);
 }
@@ -258,7 +294,7 @@ function addingTwoConsecutiveSquares(problemContainer) {
   let a = Math.floor(Math.random() * 41) + 20;
   let b = a + 1;
 
-  problemContainer.innerHTML = `\\(${b}^2 + ${a}^2 = \\)____`;
+  problemContainer.innerHTML = `<p>\\(${b}^2 + ${a}^2\\) = ____</p>`;
   MathJax.typeset();
   return a*a + b*b;
 }
@@ -267,8 +303,8 @@ function interest(problemContainer) {
   let a = Math.floor(Math.random() * 91) + 20;
   let b = Math.floor(Math.random() * 15) + 1;
 
-  if (Math.random() < 0.3) {
-    b += math.divide((Math.floor(Math.random() * 10) + 1), 10);
+  if (Math.random() < 0.2 &&  b < 10) {
+    b += math.divide([1, 2, 3, 5][Math.floor(Math.random() * 4)], 10);
     
     problemContainer.innerHTML = `The interest on $${a} at ${b}% is ____ (round to 2 decimal places)`;
   } else {
@@ -284,6 +320,7 @@ function unitConversions(problemContainer) {
     quarts: 4,
     pints: 8,
     cups: 16,
+    ounces: 128,
   };
 
   let array = Object.entries(fluidConversions);
@@ -297,16 +334,18 @@ function unitConversions(problemContainer) {
   } else if (a[0] === 'quarts') {
     c = math.divide(Math.floor(Math.random() * 10) + 6, 2);
   } else if (a[0] === 'pints') {
-    c = Math.floor(Math.random() * 14) + 13;
-  } else {
-    c = Math.floor(Math.random() * 30) + 20;
+    c = Math.floor(Math.random() * 18) + 13;
+  } else if (a[0] === 'cups') {
+    c = Math.floor(Math.random() * 40) + 20;
+  } else if (a[0] === 'ounces') {
+    c = Math.floor(Math.random() * 80) + 71;
   }
 
   let answer = c * math.divide(b[1], a[1]);
 
   problemContainer.innerHTML = `\\(\\text{What is ${c} ${a[0]} in ${b[0]}? }\\)`;
   MathJax.typeset();
-  return decimalFormat(answer);
+  return fracAnswer(answer);
 }
 //find the sum of the first n prime numbers
 function sumOfPrimeNumbers(problemContainer) {
@@ -334,3 +373,40 @@ function primeNumbers(problemContainer) {
   MathJax.typeset();
   return numbers[answerIndex];
 }
+//find the sum of the interior angles, each interior angle, or each exterior angle of a regular polygon
+function anglesOfAPolygon(problemContainer) {
+  let n = [3, 4, 5, 6, 8, 9, 10, 12][Math.floor(Math.random() * 8)];
+  let version = Math.floor(Math.random() * 3);
+
+  let answer;
+  if (version === 0) {
+    answer = (n - 2) * 180;
+    problemContainer.innerHTML = `What is the sum of the interior angles of a polygon with ${n} sides? ____`;
+  } else if (version === 1) {
+    answer = ((n-2) * 180) / n;
+    problemContainer.innerHTML = `What is the measure of each interior angle of a regular polygon with ${n} sides? ____`;
+  } else if (version === 2) {
+    answer = 360 / n;
+    problemContainer.innerHTML = `What is the measure of each exterior angle of a regular polygon with ${n} sides? ____`;
+  }
+  return answer;
+}
+//find the cube of a 3-digit number
+function threeDigitNumberCubed(problemContainer) {
+  let n = 100 * (Math.floor(Math.random() * 5) + 1) + Math.floor(Math.random() * 5);
+  let answer = n * n * n;
+  problemContainer.innerHTML = `<p>\\(${n}^3\\) = ____</p>`;
+  MathJax.typeset();
+  return answer;
+}
+//Doing a mix of multiplication and division estimation with 3 numbers
+function variedEstimationWith3Numbers(problemContainer) {
+  let a = Math.floor(Math.random() * 1100) + 100;
+  let b = Math.floor(Math.random() * 1100) + 100;
+  let c = Math.floor(Math.random() * 91) + 10;
+
+  problemContainer.innerHTML = Math.random() > 0.5 ? `<p>*\\(${a}\\times${b}\\div${c}\\) = ____</p>` : `<p>*\\(${a}\\div${c}\\times${b}\\) = ____</p>`;
+  MathJax.typeset();
+  return getEstimateRange(a * b / c);
+}
+
